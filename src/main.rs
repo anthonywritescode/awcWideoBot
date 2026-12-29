@@ -27,7 +27,8 @@ fn init_db(path: &path::Path) -> anyhow::Result<()> {
 
     let playlists = ureq::get("https://anthonywritescode.github.io/explains/playlists.json")
         .call()?
-        .into_json::<Playlists>()?
+        .body_mut()
+        .read_json::<Playlists>()?
         .playlists;
 
     for playlist in playlists {
