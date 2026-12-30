@@ -1,5 +1,18 @@
+terraform {
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+    }
+    discord-application = {
+      source = "MichaelFraser99/discord-application"
+    }
+  }
+  required_version = ">= 0.13"
+}
+
 variable "account_id" { type = string }
 variable "discord_bot_public_key" { type = string }
+variable "discord_bot_application_id" { type = string }
 
 data "aws_iam_policy_document" "awc_wideo_bot_assume" {
   statement {
@@ -108,6 +121,21 @@ data "aws_iam_policy_document" "awc_wideo_bot_deploy" {
 resource "aws_iam_role_policy" "awc_wideo_bot_deploy" {
   role   = aws_iam_role.awc_wideo_bot_deploy.id
   policy = data.aws_iam_policy_document.awc_wideo_bot_deploy.json
+}
+
+resource "discord-application_command" "commands" {
+  for_each = toset(["explains", "faq"])
+
+  application_id = var.discord_bot_application_id
+  name           = each.key
+  description    = "search the ${each.key} wideo list"
+  type           = 1
+  options = [{
+    type        = 3
+    name        = "query"
+    description = "video title search query"
+    required    = true
+  }]
 }
 
 output "awc_wideo_bot_deploy_arn" {
